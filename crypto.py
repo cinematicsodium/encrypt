@@ -1,15 +1,3 @@
-"""
-Core cryptographic operations for the encryption/decryption tool.
-
-Uses Fernet (AES-128-CBC + HMAC-SHA256) with PBKDF2-HMAC-SHA256
-key derivation.
-
-Storage formats
----------------
-Messages : URL-safe Base64 of (salt ‖ raw Fernet token bytes)
-Files    : salt (raw 16 bytes) ‖ Fernet token (Base64, as emitted by Fernet)
-"""
-
 from __future__ import annotations
 
 import base64
