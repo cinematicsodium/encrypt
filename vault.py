@@ -2,22 +2,23 @@ from .cli import prompt_password
 from .crypto import encrypt_message, decrypt_message
 from .string import compress, decompress
 
-password: str | None = None
+PASSWORD: str | None = None
 
-def _ensure_password():
-    global password
-    if password is None:
-        password = prompt_password()
+def _ensure_password(confirm:bool):
+    global PASSWORD
+    if PASSWORD is None:
+        PASSWORD = prompt_password(confirm=confirm)
+    
 
 def lock(input_str: str):
-    _ensure_password()
-    encrypted = encrypt_message(input_str, password)
+    _ensure_password(confirm=True)
+    encrypted = encrypt_message(input_str, PASSWORD)
     return compress(encrypted)
 
 def unlock(input_str: str):
-    _ensure_password()
+    _ensure_password(confirm=False)
     decompressed = decompress(input_str)
-    return decrypt_message(decompressed, password)
+    return decrypt_message(decompressed, PASSWORD)
 
 
 if __name__ == "__main__":
