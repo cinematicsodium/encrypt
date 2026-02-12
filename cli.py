@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Interactive CLI for the encryption/decryption tool."""
-
 from __future__ import annotations
 
 from getpass import getpass
@@ -18,9 +15,7 @@ from .crypto import (
 SEPARATOR_WIDTH = 50
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
 def display_menu() -> None:
-    """Print the main menu."""
     print(
         f"\n{'=' * SEPARATOR_WIDTH}"
         "\n       🔐 ENCRYPTION / DECRYPTION TOOL 🔐"
@@ -36,30 +31,35 @@ def display_menu() -> None:
     )
 
 
-def prompt_password(*, confirm: bool = False) -> str:
-    """Prompt for a password (hidden input), optionally requiring confirmation.
 
-    The *confirm* parameter is keyword-only to prevent accidental positional use.
 
-    Raises:
-        ValueError: If the password is blank or confirmation doesn't match.
-    """
-    password = getpass("Enter encryption key/password: ")
-    if not password:
-        raise ValueError("Password cannot be empty")
-    if confirm and getpass("Confirm password: ") != password:
-        raise ValueError("Passwords do not match")
-    return password
+def prompt_password(*, confirm: bool = True, max_attempts: int = 3) -> str:
+    for i in range(max_attempts):
+        password = getpass("Enter encryption key/password: ")
+        
+        if not password:
+            print(f"Attempt {i + 1}/{max_attempts}: Password cannot be empty.")
+            continue
+            
+        if confirm:
+            if getpass("Confirm password: ") != password:
+                print(f"Attempt {i + 1}/{max_attempts}: Passwords do not match.")
+                continue
+        
+        return password
+
+    raise ValueError(f"Failed to provide a valid password after {max_attempts} attempts.")
 
 
 def _default_decrypted_path(encrypted_path: str) -> str:
     """Derive a sensible output name by stripping the ``.enc`` suffix."""
-    if encrypted_path.endswith(".enc"):
-        return encrypted_path[: -len(".enc")]
-    return encrypted_path + ".decrypted"
+    return (
+        encrypted_path[: -len(".enc")]
+        if encrypted_path.endswith(".enc")
+        else encrypted_path + ".decrypted"
+    )
 
 
-# ── Menu handlers ────────────────────────────────────────────────────────────
 def _handle_encrypt_message() -> None:
     print("\n--- ENCRYPT MESSAGE ---")
     message = input("Enter message to encrypt: ")
@@ -122,12 +122,15 @@ def _handle_decrypt_file() -> None:
 def _handle_generate_key() -> None:
     print("\n--- GENERATE RANDOM KEY ---")
     key = generate_random_key()
-    print(f"\n✓ Random Fernet key:\n{'-' * SEPARATOR_WIDTH}\n{key}\n{'-' * SEPARATOR_WIDTH}")
+    print(
+        f"\n✓ Random Fernet key:\n{'-' * SEPARATOR_WIDTH}\n{key}\n{'-' * SEPARATOR_WIDTH}"
+    )
     print("⚠️  Save this key securely — it cannot be recovered.")
-    print("   (This is a standalone Fernet key, not for the password-based workflow above.)")
+    print(
+        "   (This is a standalone Fernet key, not for the password-based workflow above.)"
+    )
 
 
-# ── Dispatch table ───────────────────────────────────────────────────────────
 _MENU_ACTIONS: dict[str, Callable[[], None]] = {
     "1": _handle_encrypt_message,
     "2": _handle_decrypt_message,
@@ -137,7 +140,6 @@ _MENU_ACTIONS: dict[str, Callable[[], None]] = {
 }
 
 
-# ── Entry point ──────────────────────────────────────────────────────────────
 def main() -> None:
     """Run the interactive encryption/decryption CLI loop."""
     print("\n🔒 Secure Encryption Tool")
