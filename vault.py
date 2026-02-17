@@ -1,15 +1,23 @@
 from .cli import prompt_password
-from .crypto import encrypt_message, decrypt_message
+from .crypto import decrypt_message, encrypt_message
 from .string import compress, decompress
 
 PASSWORD: str | None = None
 
-def normalize(input_str: str):
+
+def normalize(input_str: str) -> str:
     lines: list[str] = []
     current_idx = 0
+
+    if not input_str:
+        return ""
+
     while current_idx < len(input_str):
-        lines.append(input_str[current_idx : current_idx + 100])
-        current_idx += 100
+        next_idx = min(current_idx + 100, len(input_str))
+        line = input_str[current_idx:next_idx]
+        lines.append(line)
+        current_idx = next_idx
+
     return "\n".join(lines)
 
 
