@@ -4,21 +4,35 @@ from .string import compress, decompress
 
 PASSWORD: str | None = None
 
-def _ensure_password(confirm:bool):
+def normalize(input_str: str):
+    lines: list[str] = []
+    current_idx = 0
+    while current_idx < len(input_str):
+        lines.append(input_str[current_idx : current_idx + 100])
+        current_idx += 100
+    return "\n".join(lines)
+
+
+def flatten(formatted: str):
+    return "".join(formatted.splitlines())
+
+
+def _ensure_password(confirm: bool):
     global PASSWORD
     if PASSWORD is None:
         PASSWORD = prompt_password(confirm=confirm)
-    
+
 
 def lock(input_str: str):
     _ensure_password(confirm=True)
     encrypted = encrypt_message(input_str, PASSWORD)
-    return compress(encrypted)
+    return normalize(compress(encrypted))
+
 
 def unlock(input_str: str):
     _ensure_password(confirm=False)
     decompressed = decompress(input_str)
-    return decrypt_message(decompressed, PASSWORD)
+    return flatten(decrypt_message(decompressed, PASSWORD))
 
 
 if __name__ == "__main__":
