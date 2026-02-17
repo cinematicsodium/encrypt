@@ -11,8 +11,10 @@ SOURCE_FILE = Path("file.txt")
 DEST_FOLDER = Path("output")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-AnyPath: TypeAlias = Path | str | Iterable[Path | str]
-
+PathStr: TypeAlias = str
+FilePath: TypeAlias = Path
+DirPath: TypeAlias = Path
+AnyPath: TypeAlias = PathStr | FilePath | DirPath
 
 class FileData(TypedDict):
     file_path: str
@@ -134,7 +136,7 @@ def get_file_data(file_path: Path | str) -> FileData | None:
         return None
 
 
-def extract_encrypted_data_from_path(path: AnyPath) -> str:
+def extract_and_encrypt_file_data(path: AnyPath | list[AnyPath]) -> str:
     paths = _normalize_paths(path)
     data: list[FileData] = []
     for candidate in _iter_candidate_files(paths):
@@ -154,11 +156,10 @@ def encrypt_data(data: list[FileData]) -> str:
     return encrypted
 
 
-def unencrypt_data(
+def decrypt_file_data(
     encrypted_str: str | None = None,
     *,
     encrypted_path: Path | str | None = None,
-    prompt_if_missing: bool = True,
 ) -> list[FileData]:
     try:
         if encrypted_str is None:
@@ -190,7 +191,7 @@ def unencrypt_data(
 
 def main() -> None:
     log.info("Starting file processing...")
-    data = unencrypt_data()
+    data = decrypt_file_data()
     written = 0
     for filedata in data:
         if save_file_data(filedata) is not None:
