@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Iterable, Iterator, TypeAlias, TypedDict
+from typing import Iterable, Iterator, Optional, TypeAlias, TypedDict
 
 from encrypt import vault
 from logger import log
@@ -14,7 +14,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PathStr: TypeAlias = str
 FilePath: TypeAlias = Path
 DirPath: TypeAlias = Path
-AnyPath: TypeAlias = PathStr | FilePath | DirPath
+AnyPath: TypeAlias = Optional[PathStr | FilePath | DirPath]
+
 
 class FileData(TypedDict):
     file_path: str
@@ -150,7 +151,7 @@ def extract_and_encrypt_file_data(path: AnyPath | list[AnyPath]) -> str:
     return encrypt_data(data)
 
 
-def encrypt_data(data: list[FileData]) -> str:
+def encrypt_data(data: dict | list) -> str:
     data_str = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True)
     encrypted = vault.lock(data_str)
     return encrypted
@@ -189,6 +190,7 @@ def decrypt_file_data(
         log.error(f"Error reading data: {e}")
         return []
 
+
 def main() -> None:
     log.info("Starting file processing...")
     data = decrypt_file_data()
@@ -197,7 +199,6 @@ def main() -> None:
         if save_file_data(filedata) is not None:
             written += 1
     log.info(f"File processing completed. Files written: {written}")
-
 
 
 if __name__ == "__main__":
