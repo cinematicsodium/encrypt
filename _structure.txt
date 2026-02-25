@@ -1,0 +1,59 @@
+file_vault/
+│
+├── pyproject.toml
+├── README.md
+├── .gitignore
+│
+├── src/
+│   └── file_vault/
+│       ├── __init__.py
+│       ├── types.py                  # PathStr, FilePath, DirPath, AnyPath, FileData
+│       ├── config.py                 # DEST_FOLDER, other constants / settings
+│       ├── utils.py                  # prompt_password (called by _ensure_password)
+│       │
+│       ├── crypto/
+│       │   ├── __init__.py
+│       │   ├── keys.py              # derive_key, generate_random_key
+│       │   ├── messages.py          # encrypt_message  → derive_key
+│       │   │                        # decrypt_message  → derive_key
+│       │   ├── files.py             # _validate_file_paths
+│       │   │                        # encrypt_file     → _validate_file_paths, derive_key
+│       │   │                        # decrypt_file     → _validate_file_paths, derive_key
+│       │   ├── encoding.py          # normalize, flatten, compress, decompress
+│       │   └── lock.py              # _ensure_password → prompt_password
+│       │                            # lock   → _ensure_password, encrypt_message,
+│       │                            #          normalize, compress
+│       │                            # unlock → _ensure_password, decompress,
+│       │                            #          flatten, decrypt_message
+│       │
+│       └── files/
+│           ├── __init__.py
+│           ├── paths.py             # fetch_source_file_path
+│           │                        # generate_unique_path       (uses DEST_FOLDER)
+│           │                        # _normalize_paths
+│           │                        # _walk_dir
+│           │                        # _iter_candidate_files
+│           ├── data.py              # get_file_data  → FileData
+│           │                        # save_file_data → generate_unique_path
+│           └── pipeline.py          # encrypt_data                → lock
+│                                    # decrypt_file_data           → fetch_source_file_path,
+│                                    #                               unlock
+│                                    # extract_and_encrypt_file_data
+│                                    #   → _iter_candidate_files,
+│                                    #     get_file_data, encrypt_data
+│
+└── tests/
+    ├── __init__.py
+    ├── conftest.py                  # shared fixtures (tmp dirs, sample FileData, etc.)
+    ├── crypto/
+    │   ├── __init__.py
+    │   ├── test_keys.py
+    │   ├── test_messages.py
+    │   ├── test_files.py
+    │   ├── test_encoding.py
+    │   └── test_lock.py
+    └── files/
+        ├── __init__.py
+        ├── test_paths.py
+        ├── test_data.py
+        └── test_pipeline.py
