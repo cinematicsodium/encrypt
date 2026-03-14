@@ -1,43 +1,62 @@
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from logger import log
+from ..logger import log
 
 from ..types import FileData
-from .paths import generate_unique_path
+from .paths import UniquePathGenerator
+
+
+@dataclass(slots=True)
+class FileDataRepository:
+    path_generator: UniquePathGenerator = field(default_factory=UniquePathGenerator)
+
+    def get(self, file_path: Path | str) -> FileData | None:
+        try:
+            resolved_path = Path(file_path).resolve()
+
+            if not resolved_path.exists() or not resolved_path.is_file():
+                return None
+
+            if self._should_skip(resolved_path):
+                return None
+
+            try:
+                content = resolved_path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                log.warning(f"Skipping non-utf8 file: {resolved_path}")
+                return None
+
+            return FileData(
+                file_path=str(resolved_path),
+                file_content=content,
+            )
+        except Exception as exc:
+            log.error(f"Error processing file '{file_path}': {exc}")
+            return None
+
+    def save(self, filedata: FileData, *, dry_run: bool = False) -> Path | None:
+        try:
+            path = self.path_generator.generate(filedata["file_path"])
+            if not dry_run:
+                path.write_text(filedata["file_content"], encoding="utf-8")
+            log.info(f"File written: {path}{' (dry-run)' if dry_run else ''}")
+            return path
+        except Exception as exc:
+            log.error(f"Error writing file '{filedata['file_path']}': {exc}")
+            return None
+
+    @staticmethod
+    def _should_skip(file_path: Path) -> bool:
+        name = file_path.name
+        return "__" in name and "init" not in name
 
 
 def get_file_data(file_path: Path | str) -> FileData | None:
-    try:
-        file_path = Path(file_path).resolve()
-
-        if not file_path.exists() or not file_path.is_file():
-            return None
-
-        name = file_path.name
-        if "__" in name and "init" not in name:
-            return None
-
-        try:
-            content = file_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            log.warning(f"Skipping non-utf8 file: {file_path}")
-            return None
-
-        return FileData(file_path=str(file_path), file_content=content)
-    except Exception as exc:
-        log.error(f"Error processing file '{file_path}': {exc}")
-        return None
+    return FileDataRepository().get(file_path)
 
 
 def save_file_data(filedata: FileData, *, dry_run: bool = False) -> Path | None:
-    try:
-        path = generate_unique_path(filedata["file_path"])
-        if not dry_run:
-            path.write_text(filedata["file_content"], encoding="utf-8")
-        log.info(f"File written: {path}{' (dry-run)' if dry_run else ''}")
-        return path
-    except Exception as exc:
-        log.error(f"Error writing file '{filedata['file_path']}': {exc}")
-        return None
+    return FileDataRepository().save(filedata, dry_run=dry_run)
