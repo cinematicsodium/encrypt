@@ -12,6 +12,7 @@ from .crypto import (
     encrypt_message,
     generate_random_key,
 )
+from .logger import log
 from .utils import prompt_password
 
 app = typer.Typer(
@@ -30,7 +31,8 @@ def _default_decrypted_path(encrypted_path: str) -> str:
     )
 
 
-def _handle_error(exc: Exception) -> None:
+def _handle_error(exc: Exception, *, context: str) -> None:
+    log.error(f"{context} failed: {exc}")
     typer.echo(f"Error: {exc}", err=True)
     raise typer.Exit(code=1)
 
@@ -51,7 +53,7 @@ def encrypt_message_command(
         encrypted = encrypt_message(message, resolved_password)
         typer.echo(encrypted)
     except (ValueError, CryptoError) as exc:
-        _handle_error(exc)
+        _handle_error(exc, context="encrypt-message")
 
 
 @app.command("decrypt-message")
@@ -70,7 +72,7 @@ def decrypt_message_command(
         decrypted = decrypt_message(encrypted_data, resolved_password)
         typer.echo(decrypted)
     except (ValueError, CryptoError) as exc:
-        _handle_error(exc)
+        _handle_error(exc, context="decrypt-message")
 
 
 @app.command("encrypt-file")
@@ -96,7 +98,7 @@ def encrypt_file_command(
         encrypt_file(str(input_path), str(destination), resolved_password)
         typer.echo(str(destination))
     except (ValueError, CryptoError, FileNotFoundError, OSError) as exc:
-        _handle_error(exc)
+        _handle_error(exc, context=f"encrypt-file '{input_path}'")
 
 
 @app.command("decrypt-file")
@@ -122,7 +124,7 @@ def decrypt_file_command(
         decrypt_file(str(input_path), str(destination), resolved_password)
         typer.echo(str(destination))
     except (ValueError, CryptoError, FileNotFoundError, OSError) as exc:
-        _handle_error(exc)
+        _handle_error(exc, context=f"decrypt-file '{input_path}'")
 
 
 @app.command("generate-key")

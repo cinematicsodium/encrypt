@@ -5,9 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
-from ..logger import log
-
 from ..crypto.lock import lock, unlock
+from ..logger import log
 from ..types import AnyPath, FileData
 from .data import FileDataRepository
 from .paths import PathCollector, SourcePathPrompt
@@ -30,6 +29,7 @@ class FileDataCipher:
         encrypted_str: str | None = None,
         *,
         encrypted_path: Path | str | None = None,
+        output_path: Path | str | None = None,
     ) -> list[FileData]:
         try:
             payload = encrypted_str
@@ -49,13 +49,31 @@ class FileDataCipher:
                 return []
 
             data: list[FileData] = []
+            skipped_items = 0
             for item in raw:
                 if not isinstance(item, dict):
+                    skipped_items += 1
                     continue
                 file_path = item.get("file_path")
                 file_content = item.get("file_content")
                 if isinstance(file_path, str) and isinstance(file_content, str):
-                    data.append(FileData(file_path=file_path, file_content=file_content))
+                    data.append(
+                        FileData(file_path=file_path, file_content=file_content)
+                    )
+                    continue
+                skipped_items += 1
+
+            if skipped_items:
+                log.warning(
+                    f"Skipped {skipped_items} malformed decrypted item{'s' if skipped_items != 1 else ''}"
+                )
+
+            if output_path is not None:
+                output = Path(output_path)
+                output_data = json.dumps(
+                    data, indent=2, ensure_ascii=False, sort_keys=True
+                )
+                output.write_text(output_data, encoding="utf-8")
 
             return data
         except Exception as exc:
@@ -63,7 +81,7 @@ class FileDataCipher:
             return []
 
     def extract_and_encrypt_file_data(
-        self, path: AnyPath | Iterable[AnyPath]
+        self, path: AnyPath | Iterable[AnyPath], output_path: Path | str | None = None
     ) -> str:
         paths = self.path_collector.normalize(path)
         data: list[FileData] = []
@@ -76,7 +94,13 @@ class FileDataCipher:
         if not data:
             log.warning("No files found to encrypt.")
 
-        return self.encrypt_data(data)
+        encrypted_data = self.encrypt_data(data)
+
+        if output_path is not None:
+            path = Path(output_path)
+            path.write_text(encrypted_data, encoding="utf-8")
+
+        return encrypted_data
 
 
 _default_file_data_cipher = FileDataCipher()
@@ -90,15 +114,21 @@ def decrypt_file_data(
     encrypted_str: str | None = None,
     *,
     encrypted_path: Path | str | None = None,
+    output_path: Path | str | None = None,
 ) -> list[FileData]:
     return _default_file_data_cipher.decrypt_file_data(
         encrypted_str,
         encrypted_path=encrypted_path,
+        output_path=output_path,
     )
 
 
-def extract_and_encrypt_file_data(path: AnyPath | Iterable[AnyPath]) -> str:
-    return _default_file_data_cipher.extract_and_encrypt_file_data(path)
+def extract_and_encrypt_file_data(
+    path: AnyPath | Iterable[AnyPath], output_path: Path | str | None = None
+) -> str:
+    return _default_file_data_cipher.extract_and_encrypt_file_data(
+        path, output_path=output_path
+    )
 
 
 __all__ = [
