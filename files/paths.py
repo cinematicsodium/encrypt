@@ -4,7 +4,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from ..core.config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
+from ..constants import (
+    DEFAULT_IGNORED_DIR_NAMES,
+    DEST_FOLDER,
+    PROJECT_ROOT,
+    SOURCE_FILE,
+)
 from ..core.logging import log
 from ..core.types import AnyPath
 
@@ -60,7 +65,7 @@ class UniquePathGenerator:
 class PathCollector:
     source_file: Path = SOURCE_FILE
     output_dir_name: str = DEST_FOLDER.name
-    ignored_dir_names: tuple[str, ...] = ("__pycache__", ".git")
+    ignored_dir_names: tuple[str, ...] = DEFAULT_IGNORED_DIR_NAMES
 
     def normalize(self, path: AnyPath | Iterable[AnyPath]) -> list[Path]:
         if path is None:

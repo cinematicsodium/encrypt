@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from getpass import getpass
 
+from ..constants import PASSWORD_MAX_ATTEMPTS
 from .exceptions import PasswordError
 
 
-def prompt_password(*, confirm: bool = True, max_attempts: int = 3) -> str:
+def prompt_password(
+    *, confirm: bool = True, max_attempts: int = PASSWORD_MAX_ATTEMPTS
+) -> str:
     for i in range(max_attempts):
         password = getpass("Enter encryption key/password: ")
 

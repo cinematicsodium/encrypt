@@ -1,3 +1,0 @@
-from .core.config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
-
-__all__ = ["DEST_FOLDER", "PROJECT_ROOT", "SOURCE_FILE"]

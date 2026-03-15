@@ -4,6 +4,7 @@ from pathlib import Path
 
 import typer
 
+from .constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
 from .crypto import (
     decrypt_file,
     decrypt_message,
@@ -18,16 +19,16 @@ from .core.prompts import prompt_password
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="Encrypt and decrypt messages/files using Fernet + PBKDF2.",
+    help=CLI_APP_HELP,
 )
 
 
 def _default_decrypted_path(encrypted_path: str) -> str:
     """Derive a sensible output name by stripping the ``.enc`` suffix."""
     return (
-        encrypted_path[: -len(".enc")]
-        if encrypted_path.endswith(".enc")
-        else encrypted_path + ".decrypted"
+        encrypted_path[: -len(ENCRYPTED_FILE_SUFFIX)]
+        if encrypted_path.endswith(ENCRYPTED_FILE_SUFFIX)
+        else encrypted_path + DECRYPTED_FILE_SUFFIX
     )
 
 
@@ -93,7 +94,7 @@ def encrypt_file_command(
 ) -> None:
     """Encrypt a file to disk."""
     try:
-        destination = output_path or Path(f"{input_path}.enc")
+        destination = output_path or Path(f"{input_path}{ENCRYPTED_FILE_SUFFIX}")
         resolved_password = password or prompt_password(confirm=True)
         encrypt_file(str(input_path), str(destination), resolved_password)
         typer.echo(str(destination))

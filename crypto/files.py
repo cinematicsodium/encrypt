@@ -4,11 +4,10 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
+from ..constants import MAX_FILE_SIZE_BYTES, SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncryptionError, FileValidationError
 from ..core.logging import log
-from .keys import SALT_SIZE_BYTES, derive_key
-
-MAX_FILE_SIZE_BYTES: int = 512 * 1024 * 1024
+from .keys import derive_key
 
 
 def _validate_file_paths(source: Path, destination: Path) -> None:

@@ -4,14 +4,14 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.traceback import install
 
+from ..constants import FORMATTER, LEVEL, LOG_FILE, LOG_RETENTION_LINES
+
 console = Console()
 
 install(console=console, show_locals=True)
 
-LOG_FILE = "app.log"
 
-
-def _reduce_logs(max_len=10_000):
+def _reduce_logs(max_len: int = LOG_RETENTION_LINES):
     try:
         from pathlib import Path
 
@@ -33,13 +33,6 @@ def _reduce_logs(max_len=10_000):
         path.write_text(text, encoding="utf-8")
     except Exception:
         return
-
-
-# LEVEL = logging.DEBUG
-LEVEL = logging.INFO
-
-
-FORMATTER = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 
 
 file_handler = logging.FileHandler(LOG_FILE)

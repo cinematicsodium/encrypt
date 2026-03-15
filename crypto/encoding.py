@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import zlib
 
+from ..constants import COMPRESSION_LEVEL, NORMALIZE_LINE_WIDTH
 from ..core.exceptions import EncodingError
 
 
@@ -15,7 +16,7 @@ def normalize(input_str: str) -> str:
 
     str_len = len(input_str)
     while current_idx < str_len:
-        next_idx = min(current_idx + 100, str_len)
+        next_idx = min(current_idx + NORMALIZE_LINE_WIDTH, str_len)
         lines.append(input_str[current_idx:next_idx])
         current_idx = next_idx
 
@@ -29,7 +30,7 @@ def flatten(formatted: str) -> str:
 def compress(input_string: str) -> str:
     try:
         data = input_string.encode("utf-8")
-        compressed_data = zlib.compress(data, level=9)
+        compressed_data = zlib.compress(data, level=COMPRESSION_LEVEL)
         return base64.b64encode(compressed_data).decode("utf-8")
     except (zlib.error, UnicodeEncodeError) as exc:
         raise EncodingError("Compression failed") from exc

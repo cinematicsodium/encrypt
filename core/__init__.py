@@ -1,4 +1,4 @@
-from .config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
+from ..constants import DEST_FOLDER, FORMATTER, LEVEL, LOG_FILE, PROJECT_ROOT, SOURCE_FILE
 from .exceptions import (
     CryptoError,
     DataFormatError,
@@ -11,7 +11,7 @@ from .exceptions import (
     KeyDerivationError,
     PasswordError,
 )
-from .logging import LOG_FILE, LEVEL, FORMATTER, console, file_handler, log, rich_handler
+from .logging import console, file_handler, log, rich_handler
 from .prompts import prompt_password
 from .types import AnyPath, DirPath, FileData, FilePath, PathStr
 
