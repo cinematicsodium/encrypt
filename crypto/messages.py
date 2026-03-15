@@ -4,13 +4,14 @@ import base64
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..logger import log
-from .keys import SALT_SIZE_BYTES, CryptoError, derive_key
+from ..core.exceptions import DecryptionError, EncodingError, EncryptionError
+from ..core.logging import log
+from .keys import SALT_SIZE_BYTES, derive_key
 
 
 def encrypt_message(message: str, password: str) -> str:
     if not message:
-        raise ValueError("Message cannot be empty")
+        raise EncryptionError("Message cannot be empty")
 
     key, salt = derive_key(password)
     token = Fernet(key).encrypt(message.encode("utf-8"))
@@ -23,11 +24,11 @@ def decrypt_message(encrypted_data: str, password: str) -> str:
         decoded = base64.urlsafe_b64decode(encrypted_data.encode("ascii"))
     except Exception as exc:
         log.warning("decrypt_message received a payload that is not valid Base64")
-        raise CryptoError("Encrypted data is not valid Base64") from exc
+        raise EncodingError("Encrypted data is not valid Base64") from exc
 
     if len(decoded) <= SALT_SIZE_BYTES:
         log.error("decrypt_message received payload too short to contain a salt")
-        raise CryptoError("Encrypted data is too short to be valid")
+        raise DecryptionError("Encrypted data is too short to be valid")
 
     salt = decoded[:SALT_SIZE_BYTES]
     token = base64.urlsafe_b64encode(decoded[SALT_SIZE_BYTES:])
@@ -37,7 +38,7 @@ def decrypt_message(encrypted_data: str, password: str) -> str:
         plaintext = Fernet(key).decrypt(token)
     except InvalidToken as exc:
         log.warning("decrypt_message failed: incorrect password or corrupted data")
-        raise CryptoError(
+        raise DecryptionError(
             "Decryption failed: incorrect password or corrupted data"
         ) from exc
 

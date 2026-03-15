@@ -1,5 +1,4 @@
 from .crypto import (
-    CryptoError,
     LockService,
     PasswordCache,
     decrypt_file,
@@ -13,6 +12,18 @@ from .crypto import (
     lock,
     normalize,
     unlock,
+)
+from .core.exceptions import (
+    CryptoError,
+    DataFormatError,
+    DecryptionError,
+    EncodingError,
+    EncryptError,
+    EncryptionError,
+    FileOperationError,
+    FileValidationError,
+    KeyDerivationError,
+    PasswordError,
 )
 from .files import (
     FileDataCipher,
@@ -28,18 +39,27 @@ from .files import (
     get_file_data,
     save_file_data,
 )
-from .types import AnyPath, DirPath, FileData, FilePath, PathStr
+from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
 
 __all__ = [
     "AnyPath",
     "CryptoError",
+    "DataFormatError",
+    "DecryptionError",
     "DirPath",
+    "EncryptError",
+    "EncryptionError",
+    "EncodingError",
     "FileDataCipher",
     "FileDataRepository",
     "FileData",
+    "FileOperationError",
     "FilePath",
+    "FileValidationError",
+    "KeyDerivationError",
     "LockService",
     "PasswordCache",
+    "PasswordError",
     "PathCollector",
     "PathStr",
     "SourcePathPrompt",

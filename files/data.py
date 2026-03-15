@@ -3,9 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..logger import log
-
-from ..types import FileData
+from ..core.logging import log
+from ..core.types import FileData
 from .paths import UniquePathGenerator
 
 

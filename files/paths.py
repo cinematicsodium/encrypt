@@ -4,10 +4,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from ..logger import log
-
-from ..config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
-from ..types import AnyPath
+from ..core.config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
+from ..core.logging import log
+from ..core.types import AnyPath
 
 
 @dataclass(slots=True)

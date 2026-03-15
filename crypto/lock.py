@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
-from ..utils import prompt_password
-from .encoding import compress, decompress, flatten, normalize
+from ..core.prompts import prompt_password
+from .encoding import compress, decompress, normalize
 from .messages import decrypt_message, encrypt_message
 
 PasswordPrompt = Callable[..., str]
@@ -36,7 +36,7 @@ class LockService:
     def unlock(self, input_str: str) -> str:
         password = self.password_cache.get(confirm=False)
         decompressed = decompress(input_str)
-        return flatten(decrypt_message(decompressed, password))
+        return decrypt_message(decompressed, password)
 
     def clear_password(self) -> None:
         self.password_cache.clear()

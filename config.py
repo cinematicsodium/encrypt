@@ -1,7 +1,3 @@
-from __future__ import annotations
+from .core.config import DEST_FOLDER, PROJECT_ROOT, SOURCE_FILE
 
-from pathlib import Path
-
-SOURCE_FILE = Path("file.txt")
-DEST_FOLDER = Path("output")
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+__all__ = ["DEST_FOLDER", "PROJECT_ROOT", "SOURCE_FILE"]

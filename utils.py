@@ -1,22 +1,3 @@
-from __future__ import annotations
+from .core.prompts import prompt_password
 
-from getpass import getpass
-
-
-def prompt_password(*, confirm: bool = True, max_attempts: int = 3) -> str:
-    for i in range(max_attempts):
-        password = getpass("Enter encryption key/password: ")
-
-        if not password:
-            print(f"Attempt {i + 1}/{max_attempts}: Password cannot be empty.")
-            continue
-
-        if confirm and getpass("Confirm password: ") != password:
-            print(f"Attempt {i + 1}/{max_attempts}: Passwords do not match.")
-            continue
-
-        return password
-
-    raise ValueError(
-        f"Failed to provide a valid password after {max_attempts} attempts."
-    )
+__all__ = ["prompt_password"]

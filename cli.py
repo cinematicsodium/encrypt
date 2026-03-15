@@ -5,15 +5,15 @@ from pathlib import Path
 import typer
 
 from .crypto import (
-    CryptoError,
     decrypt_file,
     decrypt_message,
     encrypt_file,
     encrypt_message,
     generate_random_key,
 )
-from .logger import log
-from .utils import prompt_password
+from .core.exceptions import EncryptError
+from .core.logging import log
+from .core.prompts import prompt_password
 
 app = typer.Typer(
     add_completion=False,
@@ -52,7 +52,7 @@ def encrypt_message_command(
         resolved_password = password or prompt_password(confirm=True)
         encrypted = encrypt_message(message, resolved_password)
         typer.echo(encrypted)
-    except (ValueError, CryptoError) as exc:
+    except EncryptError as exc:
         _handle_error(exc, context="encrypt-message")
 
 
@@ -71,7 +71,7 @@ def decrypt_message_command(
         resolved_password = password or prompt_password(confirm=False)
         decrypted = decrypt_message(encrypted_data, resolved_password)
         typer.echo(decrypted)
-    except (ValueError, CryptoError) as exc:
+    except EncryptError as exc:
         _handle_error(exc, context="decrypt-message")
 
 
@@ -97,7 +97,7 @@ def encrypt_file_command(
         resolved_password = password or prompt_password(confirm=True)
         encrypt_file(str(input_path), str(destination), resolved_password)
         typer.echo(str(destination))
-    except (ValueError, CryptoError, FileNotFoundError, OSError) as exc:
+    except (EncryptError, OSError) as exc:
         _handle_error(exc, context=f"encrypt-file '{input_path}'")
 
 
@@ -123,7 +123,7 @@ def decrypt_file_command(
         resolved_password = password or prompt_password(confirm=False)
         decrypt_file(str(input_path), str(destination), resolved_password)
         typer.echo(str(destination))
-    except (ValueError, CryptoError, FileNotFoundError, OSError) as exc:
+    except (EncryptError, OSError) as exc:
         _handle_error(exc, context=f"decrypt-file '{input_path}'")
 
 
