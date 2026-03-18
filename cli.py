@@ -4,7 +4,7 @@ from pathlib import Path
 
 import typer
 
-from .constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
+from .core.constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
 from .crypto import (
     decrypt_file,
     decrypt_message,

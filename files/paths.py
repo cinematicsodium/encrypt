@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from ..constants import (
+from ..core.constants import (
     DEFAULT_IGNORED_DIR_NAMES,
     DEST_FOLDER,
     PROJECT_ROOT,

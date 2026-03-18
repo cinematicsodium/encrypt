@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from getpass import getpass
 
-from ..constants import PASSWORD_MAX_ATTEMPTS
+from .constants import PASSWORD_MAX_ATTEMPTS
 from .exceptions import PasswordError
 
 

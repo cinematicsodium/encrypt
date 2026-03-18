@@ -3,7 +3,7 @@ from __future__ import annotations
 import base64
 import zlib
 
-from ..constants import COMPRESSION_LEVEL, NORMALIZE_LINE_WIDTH
+from ..core.constants import COMPRESSION_LEVEL, NORMALIZE_LINE_WIDTH
 from ..core.exceptions import EncodingError
 
 

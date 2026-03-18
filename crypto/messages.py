@@ -4,7 +4,7 @@ import base64
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..constants import SALT_SIZE_BYTES
+from ..core.constants import SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncodingError, EncryptionError
 from ..core.logging import log
 from .keys import derive_key

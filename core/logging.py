@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.traceback import install
 
-from ..constants import FORMATTER, LEVEL, LOG_FILE, LOG_RETENTION_LINES
+from .constants import FORMATTER, LEVEL, LOG_FILE, LOG_RETENTION_LINES
 
 console = Console()
 

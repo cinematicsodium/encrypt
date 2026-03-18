@@ -1,4 +1,4 @@
-from ..constants import DEST_FOLDER, FORMATTER, LEVEL, LOG_FILE, PROJECT_ROOT, SOURCE_FILE
+from .constants import DEST_FOLDER, FORMATTER, LEVEL, LOG_FILE, PROJECT_ROOT, SOURCE_FILE
 from .exceptions import (
     CryptoError,
     DataFormatError,

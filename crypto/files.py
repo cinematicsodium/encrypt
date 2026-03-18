@@ -4,7 +4,7 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..constants import MAX_FILE_SIZE_BYTES, SALT_SIZE_BYTES
+from ..core.constants import MAX_FILE_SIZE_BYTES, SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncryptionError, FileValidationError
 from ..core.logging import log
 from .keys import derive_key
