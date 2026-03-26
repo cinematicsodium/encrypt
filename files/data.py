@@ -29,16 +29,21 @@ class FileDataRepository:
                 return None
 
             return FileData(
-                file_path=str(resolved_path),
+                file_path=self.format_path_str(resolved_path),
                 file_content=content,
             )
         except Exception as exc:
             log.error(f"Error processing file '{file_path}': {exc}")
             return None
 
+    def format_path_str(self, path: Path) -> str:
+        path = str(path).replace("\\", "/")
+        path = path.split("Python/", 1)[-1]
+        return path
+
     def save(self, filedata: FileData, *, dry_run: bool = False) -> Path | None:
         try:
-            path = self.path_generator.generate(filedata["file_path"])
+            path = self.path_generator.generate(self.format_path_str(filedata["file_path"]))
             if not dry_run:
                 path.write_text(filedata["file_content"], encoding="utf-8")
             log.info(f"File written: {path}{' (dry-run)' if dry_run else ''}")
