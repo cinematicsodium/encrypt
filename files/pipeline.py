@@ -67,8 +67,9 @@ class FileDataCipher:
             file_path = item.get("file_path")
             file_content = item.get("file_content")
             if isinstance(file_path, str) and isinstance(file_content, str):
+                path = self.format_path_str(Path(file_path))
                 data.append(
-                    FileData(file_path=file_path, file_content=file_content)
+                    FileData(file_path=path, file_content=file_content)
                 )
                 continue
             skipped_items += 1
@@ -91,6 +92,12 @@ class FileDataCipher:
                 ) from exc
 
         return data
+
+    def format_path_str(self, path: Path) -> str:
+        path = str(path).replace("\\", "/")
+        path = path.split("Python/", 1)[-1]
+        return path
+
 
     def extract_and_encrypt_file_data(
         self, path: AnyPath | Iterable[AnyPath], output_path: Path | str | None = None
