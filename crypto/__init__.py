@@ -1,8 +1,6 @@
 from .encoding import compress, decompress, flatten, normalize
 from .files import decrypt_file, encrypt_file
 from .keys import (
-    CryptoError,
-    KeyDerivationError,
     PasswordError,
     derive_key,
     generate_random_key,
@@ -17,11 +15,9 @@ from .messages import (
 )
 
 __all__ = [
-    "CryptoError",
     "DecryptionError",
     "EncodingError",
     "EncryptionError",
-    "KeyDerivationError",
     "LockService",
     "PasswordCache",
     "PasswordError",

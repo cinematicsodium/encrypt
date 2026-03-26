@@ -5,10 +5,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
-from ..crypto.lock import lock, unlock
 from ..core.exceptions import DataFormatError, EncryptError, FileOperationError
 from ..core.logging import log
 from ..core.types import AnyPath, FileData
+from ..core.utils import format_path_str
+from ..crypto.lock import lock, unlock
 from .data import FileDataRepository
 from .paths import PathCollector, SourcePathPrompt
 
@@ -54,9 +55,7 @@ class FileDataCipher:
             raise DataFormatError("Decrypted content is not valid JSON") from exc
 
         if not isinstance(raw, list):
-            raise DataFormatError(
-                f"Expected a JSON list, got {type(raw).__name__}"
-            )
+            raise DataFormatError(f"Expected a JSON list, got {type(raw).__name__}")
 
         data: list[FileData] = []
         skipped_items = 0
@@ -67,10 +66,8 @@ class FileDataCipher:
             file_path = item.get("file_path")
             file_content = item.get("file_content")
             if isinstance(file_path, str) and isinstance(file_content, str):
-                path = self.format_path_str(Path(file_path))
-                data.append(
-                    FileData(file_path=path, file_content=file_content)
-                )
+                path = format_path_str(file_path)
+                data.append(FileData(file_path=path, file_content=file_content))
                 continue
             skipped_items += 1
 
@@ -81,9 +78,7 @@ class FileDataCipher:
 
         if output_path is not None:
             output = Path(output_path)
-            output_data = json.dumps(
-                data, indent=2, ensure_ascii=False, sort_keys=True
-            )
+            output_data = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True)
             try:
                 output.write_text(output_data, encoding="utf-8")
             except OSError as exc:
@@ -92,12 +87,6 @@ class FileDataCipher:
                 ) from exc
 
         return data
-
-    def format_path_str(self, path: Path) -> str:
-        path = str(path).replace("\\", "/")
-        path = path.split("Python/", 1)[-1]
-        return path
-
 
     def extract_and_encrypt_file_data(
         self, path: AnyPath | Iterable[AnyPath], output_path: Path | str | None = None

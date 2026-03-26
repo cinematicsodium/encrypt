@@ -5,6 +5,9 @@ from pathlib import Path
 import typer
 
 from .core.constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
+from .core.exceptions import EncryptError
+from .core.logging import log
+from .core.prompts import prompt_password
 from .crypto import (
     decrypt_file,
     decrypt_message,
@@ -12,9 +15,6 @@ from .crypto import (
     encrypt_message,
     generate_random_key,
 )
-from .core.exceptions import EncryptError
-from .core.logging import log
-from .core.prompts import prompt_password
 
 app = typer.Typer(
     add_completion=False,
@@ -135,10 +135,6 @@ def generate_key_command() -> None:
     typer.echo(key)
 
 
-def main() -> None:
+if __name__ == "__main__":
     """Run the Typer CLI app."""
     app()
-
-
-if __name__ == "__main__":
-    main()

@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 from ..core.constants import KDF_ITERATIONS, KDF_KEY_LENGTH, SALT_SIZE_BYTES
-from ..core.exceptions import CryptoError, KeyDerivationError, PasswordError
+from ..core.exceptions import PasswordError
 
 
 def derive_key(password: str, salt: bytes | None = None) -> tuple[bytes, bytes]:
