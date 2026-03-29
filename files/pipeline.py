@@ -8,7 +8,7 @@ from typing import Callable, Iterable
 from ..core.exceptions import DataFormatError, EncryptError, FileOperationError
 from ..core.logging import log
 from ..core.types import AnyPath, FileData
-from ..core.utils import format_path_str
+from ..core.utils import format_path_str, generate_file_data
 from ..crypto.lock import lock, unlock
 from .data import FileDataRepository
 from .paths import PathCollector, SourcePathPrompt
@@ -66,8 +66,7 @@ class FileDataCipher:
             file_path = item.get("file_path")
             file_content = item.get("file_content")
             if isinstance(file_path, str) and isinstance(file_content, str):
-                path = format_path_str(file_path)
-                data.append(FileData(file_path=path, file_content=file_content))
+                data.append(generate_file_data(file_path, file_content))
                 continue
             skipped_items += 1
 

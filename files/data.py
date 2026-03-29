@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from encrypt.core.utils import format_path_str
+from encrypt.core.utils import format_path_str, generate_file_data
 
 from ..core.logging import log
 from ..core.types import FileData
@@ -30,17 +30,14 @@ class FileDataRepository:
                 log.warning(f"Skipping non-utf8 file: {resolved_path}")
                 return None
 
-            return FileData(
-                file_path=format_path_str(resolved_path),
-                file_content=content,
-            )
+            return generate_file_data(resolved_path, content)
         except Exception as exc:
             log.error(f"Error processing file '{file_path}': {exc}")
             return None
 
     def save(self, filedata: FileData, *, dry_run: bool = False) -> Path | None:
         try:
-            path = self.path_generator.generate(filedata["file_path"])
+            path = self.path_generator.generate(format_path_str(filedata["file_path"]))
             if not dry_run:
                 path.write_text(filedata["file_content"], encoding="utf-8")
             log.info(f"File written: {path}{' (dry-run)' if dry_run else ''}")

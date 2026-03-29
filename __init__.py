@@ -4,6 +4,7 @@ from .crypto import (
     decrypt_file,
     decrypt_message,
     default_lock_service,
+    passwords,
     derive_key,
     encrypt_file,
     encrypt_message,
@@ -80,6 +81,7 @@ __all__ = [
     "get_file_data",
     "lock",
     "normalize",
+    "passwords",
     "save_file_data",
     "unlock",
 ]

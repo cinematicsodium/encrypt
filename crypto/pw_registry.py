@@ -1,0 +1,77 @@
+from dataclasses import dataclass, field
+import pyperclip
+
+import fio
+from encrypt.core.constants import DATA_FILE
+
+from ..core.logging import log
+from .lock import lock, unlock
+
+
+@dataclass
+class PasswordRegistry:
+    data: dict[str, str] = field(default_factory=lambda: fio.load_json(DATA_FILE))
+
+    def get(self, key: str, raw: bool = False, clipboard: bool = False) -> str:
+        key = key.lower()
+        encrypted = self.data.get(key)
+
+        if encrypted is None:
+            return f"No password found for key {key!r}"
+
+        if raw:
+            output = encrypted
+        else:
+            try:
+                decrypted = unlock(encrypted)
+                output = decrypted
+            except Exception as e:
+                err_msg = f"Failed to decrypt password for key {key!r}: {e}"
+                if clipboard:
+                    log.error(err_msg)
+                    return
+                else:
+                    output = err_msg
+        return output if not clipboard else self.update_clipboard(key, output)
+
+    def update_clipboard(self, key: str, val: str):
+        pyperclip.copy(val)
+        log.info(f"Password for {key!r} added to clipboard.")
+
+    def add(self, key: str, val: str) -> None:
+        key = key.lower()
+
+        if key in self.data:
+            return f"Password already exists for key {key!r}"
+
+        try:
+            encrypted = lock(val)
+            self.data[key] = encrypted
+            self.save()
+            log.info(f"Password added successfully for key {key!r}")
+        except Exception:
+            return f"Failed to add password for key {key!r}"
+
+    def update(self, key: str, val: str) -> None:
+        key = key.lower()
+
+        if key not in self.data:
+            return f"Update failed: key not found {key!r}"
+
+        try:
+            encrypted = lock(val)
+            self.data[key] = encrypted
+            self.save()
+            log.info(f"Password updated successfully for key {key!r}")
+        except Exception:
+            return f"Failed to update password for key {key!r}"
+
+    def save(self) -> None:
+        try:
+            fio.save_json(self.data, DATA_FILE)
+            log.info("Password data saved successfully")
+        except Exception:
+            return f"Failed to save password data to {DATA_FILE}"
+
+
+passwords = PasswordRegistry()

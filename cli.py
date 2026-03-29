@@ -14,6 +14,7 @@ from .crypto import (
     encrypt_file,
     encrypt_message,
     generate_random_key,
+    passwords,
 )
 
 app = typer.Typer(
@@ -21,6 +22,12 @@ app = typer.Typer(
     no_args_is_help=True,
     help=CLI_APP_HELP,
 )
+
+passwords_app = typer.Typer(
+    no_args_is_help=True,
+    help="Manage stored passwords (add, retrieve, update).",
+)
+app.add_typer(passwords_app, name="passwords")
 
 
 def _default_decrypted_path(encrypted_path: str) -> str:
@@ -36,6 +43,9 @@ def _handle_error(exc: Exception, *, context: str) -> None:
     log.error(f"{context} failed: {exc}")
     typer.echo(f"Error: {exc}", err=True)
     raise typer.Exit(code=1)
+
+
+# ── message commands ─────────────────────────────────────────────────────
 
 
 @app.command("encrypt-message")
@@ -74,6 +84,9 @@ def decrypt_message_command(
         typer.echo(decrypted)
     except EncryptError as exc:
         _handle_error(exc, context="decrypt-message")
+
+
+# ── file commands ────────────────────────────────────────────────────────
 
 
 @app.command("encrypt-file")
@@ -128,11 +141,95 @@ def decrypt_file_command(
         _handle_error(exc, context=f"decrypt-file '{input_path}'")
 
 
+# ── key generation ───────────────────────────────────────────────────────
+
+
 @app.command("generate-key")
 def generate_key_command() -> None:
     """Generate a standalone random Fernet key."""
     key = generate_random_key()
     typer.echo(key)
+
+
+# ── password registry commands ───────────────────────────────────────────
+
+
+@passwords_app.command("get")
+def passwords_get_command(
+    key: str = typer.Argument(..., help="Lookup key for the stored password."),
+    raw: bool = typer.Option(
+        False,
+        "--raw",
+        "-r",
+        help="Return the raw encrypted blob instead of decrypting.",
+    ),
+    clipboard: bool = typer.Option(
+        False,
+        "--clipboard",
+        "-c",
+        help="Adds the output value to the clipboard.",
+    ),
+) -> None:
+    """Retrieve a stored password by key."""
+    result = passwords.get(key, raw=raw, clipboard=clipboard)
+    if result and not clipboard:
+        typer.echo(result)
+
+    if not result and not clipboard:
+        typer.echo(f"Error: no password found for key {key!r}", err=True)
+        raise typer.Exit(code=1)
+
+
+@passwords_app.command("add")
+def passwords_add_command(
+    key: str = typer.Argument(..., help="Key under which to store the password."),
+    value: str | None = typer.Option(
+        None,
+        "--value",
+        "-v",
+        help="Password value (omit to be prompted securely).",
+    ),
+) -> None:
+    """Add a new password to the registry."""
+    resolved_value = value or prompt_password(confirm=True)
+    if key.lower() in passwords.data:
+        typer.echo(
+            f"Error: password already exists for key {key!r}. Use 'update' instead.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    passwords.add(key, resolved_value)
+    typer.echo(f"Password added for key {key!r}.")
+
+
+@passwords_app.command("update")
+def passwords_update_command(
+    key: str = typer.Argument(..., help="Key of the password to update."),
+    value: str | None = typer.Option(
+        None,
+        "--value",
+        "-v",
+        help="New password value (omit to be prompted securely).",
+    ),
+) -> None:
+    """Update an existing password in the registry."""
+    resolved_value = value or prompt_password(confirm=True)
+    if key.lower() not in passwords.data:
+        typer.echo(f"Error: no password found for key {key!r}.", err=True)
+        raise typer.Exit(code=1)
+    passwords.update(key, resolved_value)
+    typer.echo(f"Password updated for key {key!r}.")
+
+
+@passwords_app.command("list")
+def passwords_list_command() -> None:
+    """List all stored password keys."""
+    keys = sorted(passwords.data.keys())
+    if not keys:
+        typer.echo("No passwords stored.")
+        raise typer.Exit()
+    for k in keys:
+        typer.echo(k)
 
 
 if __name__ == "__main__":
