@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Iterator
@@ -10,8 +11,9 @@ from ..core.constants import (
     PROJECT_ROOT,
     SOURCE_FILE,
 )
-from ..core.logging import log
 from ..core.types import AnyPath
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)

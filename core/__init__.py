@@ -1,4 +1,11 @@
-from .constants import DEST_FOLDER, FORMATTER, LEVEL, LOG_FILE, PROJECT_ROOT, SOURCE_FILE
+from .constants import (
+    DEST_FOLDER,
+    FORMATTER,
+    LEVEL,
+    LOG_FILE,
+    PROJECT_ROOT,
+    SOURCE_FILE,
+)
 from .exceptions import (
     CryptoError,
     DataFormatError,
@@ -11,7 +18,6 @@ from .exceptions import (
     KeyDerivationError,
     PasswordError,
 )
-from .logging import console, file_handler, log, rich_handler
 from .prompts import prompt_password
 from .types import AnyPath, DirPath, FileData, FilePath, PathStr
 
@@ -37,9 +43,5 @@ __all__ = [
     "PasswordError",
     "PathStr",
     "SOURCE_FILE",
-    "console",
-    "file_handler",
-    "log",
     "prompt_password",
-    "rich_handler",
 ]

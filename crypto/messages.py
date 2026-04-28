@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import base64
+import logging
 
 from cryptography.fernet import Fernet, InvalidToken
 
 from ..core.constants import SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncodingError, EncryptionError
-from ..core.logging import log
 from .keys import derive_key
+
+log = logging.getLogger(__name__)
 
 
 def encrypt_message(message: str, password: str) -> str:

@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-
+import logging
 import typer
 
 from .core.constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
 from .core.exceptions import EncryptError
-from .core.logging import log
 from .core.prompts import prompt_password
 from .crypto import (
     decrypt_file,
@@ -16,7 +15,7 @@ from .crypto import (
     generate_random_key,
     passwords,
 )
-
+log = logging.getLogger(__name__)
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,

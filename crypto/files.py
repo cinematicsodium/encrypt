@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
 from ..core.constants import MAX_FILE_SIZE_BYTES, SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncryptionError, FileValidationError
-from ..core.logging import log
 from .keys import derive_key
+
+log = logging.getLogger(__name__)
 
 
 def _validate_file_paths(source: Path, destination: Path) -> None:

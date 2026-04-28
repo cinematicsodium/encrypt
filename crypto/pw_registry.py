@@ -1,11 +1,14 @@
+import logging
 from dataclasses import dataclass, field
+
 import pyperclip
 
 import fio
 from encrypt.core.constants import DATA_FILE
 
-from ..core.logging import log
 from .lock import lock, unlock
+
+log = logging.getLogger(__name__)
 
 
 @dataclass

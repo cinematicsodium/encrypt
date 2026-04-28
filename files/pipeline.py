@@ -1,17 +1,19 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
 from ..core.exceptions import DataFormatError, EncryptError, FileOperationError
-from ..core.logging import log
 from ..core.types import AnyPath, FileData
 from ..core.utils import format_path_str, generate_file_data
 from ..crypto.lock import lock, unlock
 from .data import FileDataRepository
 from .paths import PathCollector, SourcePathPrompt
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)

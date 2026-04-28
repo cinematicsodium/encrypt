@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 
 from ..core.exceptions import EncryptError
-from ..core.logging import log
 from ..core.types import AnyPath, DirPath, FileData, FilePath, PathStr
 from .data import FileDataRepository, get_file_data, save_file_data
 from .paths import (
@@ -47,6 +47,8 @@ __all__ = [
     "main",
     "save_file_data",
 ]
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)

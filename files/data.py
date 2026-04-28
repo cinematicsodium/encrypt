@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from encrypt.core.utils import format_path_str, generate_file_data
 
-from ..core.logging import log
 from ..core.types import FileData
 from .paths import UniquePathGenerator
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
