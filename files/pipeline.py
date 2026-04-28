@@ -135,7 +135,6 @@ def decrypt_file_data(
             output_path=output_path,
         )
     except KeyboardInterrupt:
-        print()
         log.warning("Decryption interrupted by user.")
         return []
     except EncryptError as exc:
