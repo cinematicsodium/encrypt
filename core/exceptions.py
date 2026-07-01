@@ -11,20 +11,12 @@ class EncryptError(Exception):
         super().__init__(message)
 
 
-class CryptoError(EncryptError):
-    """Cryptographic operation failed."""
-
-
-class DecryptionError(CryptoError):
+class DecryptionError(EncryptError):
     """Decryption failed — wrong password or corrupted data."""
 
 
-class EncryptionError(CryptoError):
+class EncryptionError(EncryptError):
     """Encryption operation failed."""
-
-
-class KeyDerivationError(CryptoError):
-    """Key derivation failed."""
 
 
 class PasswordError(EncryptError):

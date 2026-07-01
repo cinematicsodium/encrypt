@@ -4,7 +4,6 @@ from .constants import (
     SOURCE_FILE,
 )
 from .exceptions import (
-    CryptoError,
     DataFormatError,
     DecryptionError,
     EncodingError,
@@ -12,7 +11,6 @@ from .exceptions import (
     EncryptionError,
     FileOperationError,
     FileValidationError,
-    KeyDerivationError,
     PasswordError,
 )
 from .prompts import prompt_password

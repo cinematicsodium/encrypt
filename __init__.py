@@ -1,5 +1,4 @@
 from .core.exceptions import (
-    CryptoError,
     DataFormatError,
     DecryptionError,
     EncodingError,
@@ -7,7 +6,6 @@ from .core.exceptions import (
     EncryptionError,
     FileOperationError,
     FileValidationError,
-    KeyDerivationError,
     PasswordError,
 )
 from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
