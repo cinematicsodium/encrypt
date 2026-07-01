@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from getpass import getpass
 
-from .constants import PASSWORD_MAX_ATTEMPTS
 from .exceptions import PasswordError
+
+PASSWORD_MAX_ATTEMPTS = 3
 
 
 def prompt_password(

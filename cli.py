@@ -4,7 +4,6 @@ from pathlib import Path
 import logging
 import typer
 
-from .core.constants import CLI_APP_HELP, DECRYPTED_FILE_SUFFIX, ENCRYPTED_FILE_SUFFIX
 from .core.exceptions import EncryptError
 from .core.prompts import prompt_password
 from .crypto import (
@@ -15,6 +14,11 @@ from .crypto import (
     generate_random_key,
     passwords,
 )
+
+CLI_APP_HELP = "Encrypt and decrypt messages/files using Fernet + PBKDF2."
+ENCRYPTED_FILE_SUFFIX = ".enc"
+DECRYPTED_FILE_SUFFIX = ".decrypted"
+
 log = logging.getLogger(__name__)
 app = typer.Typer(
     add_completion=False,
