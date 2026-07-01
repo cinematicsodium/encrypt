@@ -4,13 +4,14 @@ import logging
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from ..core.constants import (
-    DEFAULT_IGNORED_DIR_NAMES,
-    DEST_FOLDER,
-    PROJECT_ROOT,
-    SOURCE_FILE,
-)
 from ..core.types import AnyPath
+
+PROJECT_ROOT = Path().resolve()
+SOURCE_FILE = PROJECT_ROOT / "files/file.txt"
+if not SOURCE_FILE.exists():
+    SOURCE_FILE = PROJECT_ROOT / "files/zfile.txt"
+DEST_FOLDER = PROJECT_ROOT / "output"
+DEFAULT_IGNORED_DIR_NAMES = ("__pycache__", ".git")
 
 log = logging.getLogger(__name__)
 

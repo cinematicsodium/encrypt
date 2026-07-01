@@ -1,12 +1,13 @@
 import json
 import logging
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pyperclip
 
-from encrypt.core.constants import DATA_FILE
-
 from .lock import decrypt_text, encrypt_text
+
+DATA_FILE = Path("encrypt") / "storage/data.json"
 
 log = logging.getLogger(__name__)
 
