@@ -11,10 +11,6 @@ def normalize(input_str: str) -> str:
     return "\n".join(input_str[i : i + NORMALIZE_LINE_WIDTH] for i in range(0, len(input_str), NORMALIZE_LINE_WIDTH))
 
 
-def flatten(formatted: str) -> str:
-    return "".join(formatted.splitlines())
-
-
 def compress(input_string: str) -> str:
     try:
         data = input_string.encode("utf-8")

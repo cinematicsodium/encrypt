@@ -19,7 +19,6 @@ from .crypto import (
     encrypt_file,
     encrypt_message,
     encrypt_text,
-    flatten,
     generate_random_key,
     normalize,
     passwords,
