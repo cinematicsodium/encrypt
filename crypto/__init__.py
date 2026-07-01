@@ -5,13 +5,7 @@ from .keys import (
     derive_key,
     generate_random_key,
 )
-from .lock import (
-    LockService,
-    PasswordCache,
-    decrypt_text,
-    default_lock_service,
-    encrypt_text,
-)
+from .lock import decrypt_text, encrypt_text
 from .messages import (
     DecryptionError,
     EncodingError,

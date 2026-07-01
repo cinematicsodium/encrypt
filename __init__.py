@@ -12,12 +12,9 @@ from .core.exceptions import (
 )
 from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
 from .crypto import (
-    LockService,
-    PasswordCache,
     decrypt_file,
     decrypt_message,
     decrypt_text,
-    default_lock_service,
     derive_key,
     encrypt_file,
     encrypt_message,
