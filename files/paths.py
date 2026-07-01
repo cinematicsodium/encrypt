@@ -142,15 +142,3 @@ def _walk_dir(root: Path) -> Iterator[Path]:
 
 def _iter_candidate_files(paths: Iterable[Path]) -> Iterator[Path]:
     return _default_path_collector.iter_candidate_files(paths)
-
-
-__all__ = [
-    "PathCollector",
-    "SourcePathPrompt",
-    "UniquePathGenerator",
-    "_iter_candidate_files",
-    "_normalize_paths",
-    "_walk_dir",
-    "fetch_source_file_path",
-    "generate_unique_path",
-]

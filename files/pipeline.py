@@ -158,11 +158,3 @@ def extract_and_encrypt_file_data(
     except EncryptError as exc:
         log.error(f"Failed to encrypt file data: {exc}")
         return ""
-
-
-__all__ = [
-    "FileDataCipher",
-    "decrypt_file_data",
-    "encrypt_data",
-    "extract_and_encrypt_file_data",
-]
