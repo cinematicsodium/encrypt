@@ -1,3 +1,5 @@
+# ruff: noqa: F401
+
 from .encoding import compress, decompress, normalize
 from .files import decrypt_file, encrypt_file
 from .keys import (

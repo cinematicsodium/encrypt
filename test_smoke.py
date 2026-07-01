@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT.parent)
 sys.path.insert(0, str(ROOT.parent))
 
-from encrypt import decrypt_message, encrypt_message
+from encrypt import decrypt_message, encrypt_message  # noqa: E402
 
 
 def test_message_round_trip() -> None:

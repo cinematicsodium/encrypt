@@ -1,3 +1,5 @@
+# ruff: noqa: F401
+
 from .core.exceptions import (
     DataFormatError,
     DecryptionError,
