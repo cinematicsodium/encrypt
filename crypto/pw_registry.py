@@ -1,9 +1,9 @@
+import json
 import logging
 from dataclasses import dataclass, field
 
 import pyperclip
 
-import fio
 from encrypt.core.constants import DATA_FILE
 
 from .lock import decrypt_text, encrypt_text
@@ -13,7 +13,9 @@ log = logging.getLogger(__name__)
 
 @dataclass
 class PasswordRegistry:
-    data: dict[str, str] = field(default_factory=lambda: fio.load_json(DATA_FILE))
+    data: dict[str, str] = field(
+        default_factory=lambda: json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    )
 
     def get(self, key: str, raw: bool = False, clipboard: bool = False) -> str:
         key = key.lower()
@@ -71,7 +73,10 @@ class PasswordRegistry:
 
     def save(self) -> None:
         try:
-            fio.save_json(self.data, DATA_FILE)
+            DATA_FILE.write_text(
+                json.dumps(self.data, ensure_ascii=False, indent=4, sort_keys=True),
+                encoding="utf-8",
+            )
             log.info("Password data saved successfully")
         except Exception:
             return f"Failed to save password data to {DATA_FILE}"
