@@ -1,21 +1,19 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from encrypt.core.utils import format_path_str, generate_file_data
 
 from ..core.types import FileData
-from .paths import UniquePathGenerator
+from .paths import generate_unique_path
 
 log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
 class FileDataRepository:
-    path_generator: UniquePathGenerator = field(default_factory=UniquePathGenerator)
-
     def get(self, file_path: Path | str) -> FileData | None:
         try:
             resolved_path = Path(file_path).resolve()
@@ -39,7 +37,7 @@ class FileDataRepository:
 
     def save(self, filedata: FileData, *, dry_run: bool = False) -> Path | None:
         try:
-            path = self.path_generator.generate(format_path_str(filedata["file_path"]))
+            path = generate_unique_path(format_path_str(filedata["file_path"]))
             if not dry_run:
                 path.write_text(filedata["file_content"], encoding="utf-8")
             log.info(f"File written: {path}{' (dry-run)' if dry_run else ''}")
