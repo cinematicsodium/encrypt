@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 
 PROJECT_ROOT = Path().resolve()
@@ -9,12 +8,7 @@ if not SOURCE_FILE.exists():
     SOURCE_FILE = PROJECT_ROOT / "files/zfile.txt"
 DEST_FOLDER = PROJECT_ROOT / "output"
 STORAGE_FOLDER = Path("encrypt") / "storage"
-VAULT_FILE = STORAGE_FOLDER / "_vault.txt"
 DATA_FILE = STORAGE_FOLDER / "data.json"
-LOG_FILE = "app.log"
-LOG_RETENTION_LINES = 10_000
-LEVEL = logging.INFO
-FORMATTER = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 
 SALT_SIZE_BYTES = 16
 KDF_ITERATIONS = 480_000
