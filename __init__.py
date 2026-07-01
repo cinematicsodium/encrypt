@@ -28,7 +28,6 @@ from .crypto import (
     passwords,
 )
 from .files import (
-    FileDataRepository,
     decrypt_file_data,
     encrypt_data,
     extract_and_encrypt_file_data,
