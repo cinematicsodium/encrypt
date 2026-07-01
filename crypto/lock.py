@@ -45,12 +45,12 @@ class LockService:
 default_lock_service = LockService()
 
 
-def lock(input_str: str) -> str:
+def encrypt_text(input_str: str) -> str:
     return default_lock_service.lock(input_str)
 
 
-def unlock(input_str: str) -> str:
+def decrypt_text(input_str: str) -> str:
     return default_lock_service.unlock(input_str)
 
 
-__all__ = ["LockService", "PasswordCache", "default_lock_service", "lock", "unlock"]
+__all__ = ["LockService", "PasswordCache", "default_lock_service", "encrypt_text", "decrypt_text"]

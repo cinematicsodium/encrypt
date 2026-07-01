@@ -9,7 +9,7 @@ from typing import Callable, Iterable
 from ..core.exceptions import DataFormatError, EncryptError, FileOperationError
 from ..core.types import AnyPath, FileData
 from ..core.utils import format_path_str, generate_file_data
-from ..crypto.lock import lock, unlock
+from ..crypto.lock import decrypt_text, encrypt_text
 from .data import FileDataRepository
 from .paths import PathCollector, SourcePathPrompt
 
@@ -21,8 +21,8 @@ class FileDataCipher:
     repository: FileDataRepository = field(default_factory=FileDataRepository)
     path_collector: PathCollector = field(default_factory=PathCollector)
     source_prompt: SourcePathPrompt = field(default_factory=SourcePathPrompt)
-    encrypt_text: Callable[[str], str] = lock
-    decrypt_text: Callable[[str], str] = unlock
+    encrypt_text: Callable[[str], str] = encrypt_text
+    decrypt_text: Callable[[str], str] = decrypt_text
 
     def encrypt_data(self, data: dict | list) -> str:
         data_str = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True)

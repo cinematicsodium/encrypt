@@ -5,8 +5,13 @@ from .keys import (
     derive_key,
     generate_random_key,
 )
-from .pw_registry import passwords
-from .lock import LockService, PasswordCache, default_lock_service, lock, unlock
+from .lock import (
+    LockService,
+    PasswordCache,
+    decrypt_text,
+    default_lock_service,
+    encrypt_text,
+)
 from .messages import (
     DecryptionError,
     EncodingError,
@@ -14,6 +19,7 @@ from .messages import (
     decrypt_message,
     encrypt_message,
 )
+from .pw_registry import passwords
 
 __all__ = [
     "DecryptionError",
@@ -33,7 +39,7 @@ __all__ = [
     "flatten",
     "generate_random_key",
     "passwords",
-    "lock",
+    "encrypt_text",
     "normalize",
-    "unlock",
+    "decrypt_text",
 ]

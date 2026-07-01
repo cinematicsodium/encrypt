@@ -6,7 +6,7 @@ import pyperclip
 import fio
 from encrypt.core.constants import DATA_FILE
 
-from .lock import lock, unlock
+from .lock import decrypt_text, encrypt_text
 
 log = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class PasswordRegistry:
             output = encrypted
         else:
             try:
-                decrypted = unlock(encrypted)
+                decrypted = decrypt_text(encrypted)
                 output = decrypted
             except Exception as e:
                 err_msg = f"Failed to decrypt password for key {key!r}: {e}"
@@ -48,7 +48,7 @@ class PasswordRegistry:
             return f"Password already exists for key {key!r}"
 
         try:
-            encrypted = lock(val)
+            encrypted = encrypt_text(val)
             self.data[key] = encrypted
             self.save()
             log.info(f"Password added successfully for key {key!r}")
@@ -62,7 +62,7 @@ class PasswordRegistry:
             return f"Update failed: key not found {key!r}"
 
         try:
-            encrypted = lock(val)
+            encrypted = encrypt_text(val)
             self.data[key] = encrypted
             self.save()
             log.info(f"Password updated successfully for key {key!r}")

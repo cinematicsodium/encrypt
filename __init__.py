@@ -1,19 +1,3 @@
-from .crypto import (
-    LockService,
-    PasswordCache,
-    decrypt_file,
-    decrypt_message,
-    default_lock_service,
-    passwords,
-    derive_key,
-    encrypt_file,
-    encrypt_message,
-    flatten,
-    generate_random_key,
-    lock,
-    normalize,
-    unlock,
-)
 from .core.exceptions import (
     CryptoError,
     DataFormatError,
@@ -25,6 +9,23 @@ from .core.exceptions import (
     FileValidationError,
     KeyDerivationError,
     PasswordError,
+)
+from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
+from .crypto import (
+    LockService,
+    PasswordCache,
+    decrypt_file,
+    decrypt_message,
+    decrypt_text,
+    default_lock_service,
+    derive_key,
+    encrypt_file,
+    encrypt_message,
+    encrypt_text,
+    flatten,
+    generate_random_key,
+    normalize,
+    passwords,
 )
 from .files import (
     FileDataCipher,
@@ -40,7 +41,6 @@ from .files import (
     get_file_data,
     save_file_data,
 )
-from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
 
 __all__ = [
     "AnyPath",
@@ -79,9 +79,9 @@ __all__ = [
     "generate_random_key",
     "generate_unique_path",
     "get_file_data",
-    "lock",
+    "encrypt_text",
     "normalize",
     "passwords",
     "save_file_data",
-    "unlock",
+    "decrypt_text",
 ]
