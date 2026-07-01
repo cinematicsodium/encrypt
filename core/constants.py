@@ -1,13 +1,8 @@
 from __future__ import annotations
 
 SALT_SIZE_BYTES = 16
-KDF_ITERATIONS = 480_000
-KDF_KEY_LENGTH = 32
-MAX_FILE_SIZE_BYTES = 1_000_000  # 1 MB
 
 ENCRYPTED_FILE_SUFFIX = ".enc"
 DECRYPTED_FILE_SUFFIX = ".decrypted"
-NORMALIZE_LINE_WIDTH = 100
-COMPRESSION_LEVEL = 9
 PASSWORD_MAX_ATTEMPTS = 3
 CLI_APP_HELP = "Encrypt and decrypt messages/files using Fernet + PBKDF2."

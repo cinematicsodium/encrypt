@@ -7,8 +7,11 @@ from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-from ..core.constants import KDF_ITERATIONS, KDF_KEY_LENGTH, SALT_SIZE_BYTES
+from ..core.constants import SALT_SIZE_BYTES
 from ..core.exceptions import PasswordError
+
+KDF_ITERATIONS = 480_000
+KDF_KEY_LENGTH = 32
 
 
 def derive_key(password: str, salt: bytes | None = None) -> tuple[bytes, bytes]:

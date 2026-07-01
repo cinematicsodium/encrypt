@@ -5,9 +5,11 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..core.constants import MAX_FILE_SIZE_BYTES, SALT_SIZE_BYTES
+from ..core.constants import SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncryptionError, FileValidationError
 from .keys import derive_key
+
+MAX_FILE_SIZE_BYTES = 1_000_000  # 1 MB
 
 log = logging.getLogger(__name__)
 

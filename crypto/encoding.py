@@ -3,8 +3,10 @@ from __future__ import annotations
 import base64
 import zlib
 
-from ..core.constants import COMPRESSION_LEVEL, NORMALIZE_LINE_WIDTH
 from ..core.exceptions import EncodingError
+
+NORMALIZE_LINE_WIDTH = 100
+COMPRESSION_LEVEL = 9
 
 
 def normalize(input_str: str) -> str:
