@@ -7,4 +7,4 @@ from .paths import (
     fetch_source_file_path,
     generate_unique_path,
 )
-from .pipeline import FileDataCipher, decrypt_file_data, encrypt_data, extract_and_encrypt_file_data
+from .pipeline import decrypt_file_data, encrypt_data, extract_and_encrypt_file_data

@@ -28,7 +28,6 @@ from .crypto import (
     passwords,
 )
 from .files import (
-    FileDataCipher,
     FileDataRepository,
     PathCollector,
     SourcePathPrompt,

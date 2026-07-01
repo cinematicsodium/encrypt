@@ -3,25 +3,19 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
-from ..core.exceptions import EncryptError
 from .data import FileDataRepository
-from .pipeline import FileDataCipher
+from .pipeline import decrypt_file_data
 
 log = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
 class PathManagerApplication:
-    cipher: FileDataCipher = field(default_factory=FileDataCipher)
     repository: FileDataRepository = field(default_factory=FileDataRepository)
 
     def run(self) -> int:
         log.info("Starting file processing...")
-        try:
-            data = self.cipher.decrypt_file_data()
-        except EncryptError as exc:
-            log.error(f"Failed to decrypt file data: {exc}")
-            return 0
+        data = decrypt_file_data()
         written = 0
         for filedata in data:
             if self.repository.save(filedata) is not None:
