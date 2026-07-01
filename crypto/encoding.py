@@ -8,19 +8,7 @@ from ..core.exceptions import EncodingError
 
 
 def normalize(input_str: str) -> str:
-    lines: list[str] = []
-    current_idx = 0
-
-    if not input_str:
-        return ""
-
-    str_len = len(input_str)
-    while current_idx < str_len:
-        next_idx = min(current_idx + NORMALIZE_LINE_WIDTH, str_len)
-        lines.append(input_str[current_idx:next_idx])
-        current_idx = next_idx
-
-    return "\n".join(lines)
+    return "\n".join(input_str[i : i + NORMALIZE_LINE_WIDTH] for i in range(0, len(input_str), NORMALIZE_LINE_WIDTH))
 
 
 def flatten(formatted: str) -> str:
