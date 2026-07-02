@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from ..core.types import FileData
-from ..core.utils import format_path_str, generate_file_data
+from ..types import FileData
+from ..utils import format_path_str, generate_file_data
 from .paths import generate_unique_path
 
 log = logging.getLogger(__name__)
 
 
-def get_file_data(file_path: Path | str) -> FileData | None:
+def get_file_data(file_path: Path | str, base_dir_name: str) -> FileData | None:
     try:
         resolved_path = Path(file_path).resolve()
         if not resolved_path.is_file():
@@ -22,7 +22,7 @@ def get_file_data(file_path: Path | str) -> FileData | None:
         except UnicodeDecodeError:
             log.warning(f"Skipping non-utf8 file: {resolved_path}")
             return None
-        return generate_file_data(resolved_path, content)
+        return generate_file_data(resolved_path, content, base_dir_name)
     except Exception as exc:
         log.error(f"Error processing file '{file_path}': {exc}")
         return None

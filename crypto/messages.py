@@ -5,7 +5,7 @@ import logging
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..core.constants import SALT_SIZE_BYTES
+from ..constants import SALT_SIZE_BYTES
 from ..core.exceptions import DecryptionError, EncodingError, EncryptionError
 from .keys import derive_key
 

@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from ..core.types import AnyPath
+from ..types import AnyPath
 
 PROJECT_ROOT = Path().resolve()
 SOURCE_FILE = PROJECT_ROOT / "files/file.txt"

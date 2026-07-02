@@ -10,7 +10,6 @@ from .core.exceptions import (
     FileValidationError,
     PasswordError,
 )
-from .core.types import AnyPath, DirPath, FileData, FilePath, PathStr
 from .crypto import (
     decrypt_file,
     decrypt_message,
@@ -25,10 +24,12 @@ from .crypto import (
 )
 from .files import (
     decrypt_file_data,
+    decrypt_files_and_save,
     encrypt_data,
-    extract_and_encrypt_file_data,
+    encrypt_files_and_save,
     fetch_source_file_path,
     generate_unique_path,
     get_file_data,
     save_file_data,
 )
+from .types import AnyPath, FileData, FilePath, FolderPath, PathStr

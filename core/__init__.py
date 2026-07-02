@@ -1,5 +1,6 @@
 # ruff: noqa: F401
 
+from ..types import AnyPath, FileData, FilePath, FolderPath, PathStr
 from .exceptions import (
     DataFormatError,
     DecryptionError,
@@ -11,4 +12,3 @@ from .exceptions import (
     PasswordError,
 )
 from .prompts import prompt_password
-from .types import AnyPath, DirPath, FileData, FilePath, PathStr

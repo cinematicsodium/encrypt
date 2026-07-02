@@ -5,9 +5,13 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..core.constants import SALT_SIZE_BYTES
-from ..core.exceptions import DecryptionError, EncryptionError, FileValidationError
-from .keys import derive_key
+from encrypt.constants import SALT_SIZE_BYTES
+from encrypt.core.exceptions import (
+    DecryptionError,
+    EncryptionError,
+    FileValidationError,
+)
+from encrypt.crypto.keys import derive_key
 
 MAX_FILE_SIZE_BYTES = 1_000_000  # 1 MB
 
