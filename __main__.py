@@ -12,6 +12,17 @@ from . import DecryptError, decrypt_file, decrypt_text, encrypt_file, encrypt_te
 
 
 def _parser() -> argparse.ArgumentParser:
+    """Build the parser for text and file encryption commands.
+
+    Parameters
+    ----------
+    None
+
+    Returns
+    -------
+    argparse.ArgumentParser
+        Parser with a required subcommand and its arguments.
+    """
     parser = argparse.ArgumentParser(
         prog="python -m encrypt",
         description="Encrypt and decrypt text or files with a password.",
@@ -35,6 +46,23 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _password(*, confirm: bool) -> str:
+    """Prompt for a non-empty password without echoing input.
+
+    Parameters
+    ----------
+    confirm : bool
+        Prompt a second time and require matching passwords.
+
+    Returns
+    -------
+    str
+        Entered password.
+
+    Raises
+    ------
+    ValueError
+        If the password is empty or confirmation does not match.
+    """
     password = getpass("Password: ")
     if not password:
         raise ValueError("password cannot be empty")

@@ -25,6 +25,27 @@ class DecryptError(ValueError):
 
 
 def _key(password: str, salt: bytes) -> bytes:
+    """Derive a URL-safe Fernet key with Argon2id.
+
+    Parameters
+    ----------
+    password : str
+        Non-empty password, encoded as UTF-8 for derivation.
+    salt : bytes
+        Salt used when deriving the key.
+
+    Returns
+    -------
+    bytes
+        Base64-encoded 32-byte key.
+
+    Raises
+    ------
+    TypeError
+        If the password is not a string.
+    ValueError
+        If the password is empty.
+    """
     if not isinstance(password, str):
         raise TypeError("password must be a string")
     if not password:
@@ -41,11 +62,44 @@ def _key(password: str, salt: bytes) -> bytes:
 
 
 def _encrypt(data: bytes, password: str) -> bytes:
+    """Encrypt bytes in a versioned envelope with a fresh random salt.
+
+    Parameters
+    ----------
+    data : bytes
+        Plaintext bytes to encrypt.
+    password : str
+        Non-empty encryption password.
+
+    Returns
+    -------
+    bytes
+        Format marker, salt, and authenticated Fernet token.
+    """
     salt = secrets.token_bytes(_SALT_SIZE)
     return _MAGIC + salt + Fernet(_key(password, salt)).encrypt(data)
 
 
 def _decrypt(payload: bytes, password: str) -> bytes:
+    """Validate and decrypt a versioned encryption envelope.
+
+    Parameters
+    ----------
+    payload : bytes
+        Format marker, salt, and canonical URL-safe Fernet token.
+    password : str
+        Non-empty decryption password.
+
+    Returns
+    -------
+    bytes
+        Authenticated plaintext.
+
+    Raises
+    ------
+    DecryptError
+        If the envelope is invalid or authentication fails.
+    """
     if len(payload) <= len(_MAGIC) + _SALT_SIZE or not payload.startswith(_MAGIC):
         raise DecryptError("wrong password or invalid encrypted data")
 
@@ -127,6 +181,32 @@ def decrypt_text(token: str, password: str) -> str:
 def _paths(
     source: Path | str, destination: Path | str | None, *, decrypting: bool
 ) -> tuple[Path, Path]:
+    """Choose and validate distinct source and destination file paths.
+
+    Parameters
+    ----------
+    source : pathlib.Path or str
+        Existing input file; a leading tilde is expanded.
+    destination : pathlib.Path or str or None
+        Output path, or None to derive one from the source filename.
+    decrypting : bool
+        Remove a final ``.enc`` or append ``.decrypted`` for decryption;
+        otherwise append ``.enc`` when no destination is supplied.
+
+    Returns
+    -------
+    tuple of pathlib.Path
+        Expanded source and destination paths.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the source is not a file or the output directory is missing.
+    FileExistsError
+        If the destination exists.
+    ValueError
+        If both paths resolve to the same location.
+    """
     source_path = Path(source).expanduser()
     if not source_path.is_file():
         raise FileNotFoundError(source_path)
@@ -150,6 +230,27 @@ def _paths(
 
 
 def _write(destination: Path, data: bytes) -> None:
+    """Publish flushed bytes through a hard link without overwriting a path.
+
+    Parameters
+    ----------
+    destination : pathlib.Path
+        New file path in an existing directory.
+    data : bytes
+        Bytes to write through a temporary file in the same directory.
+
+    Returns
+    -------
+    None
+        The destination is created and the temporary file is removed.
+
+    Raises
+    ------
+    FileExistsError
+        If the destination already exists when the hard link is created.
+    OSError
+        If writing, flushing, linking, or cleanup fails.
+    """
     descriptor, name = tempfile.mkstemp(
         dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp"
     )
