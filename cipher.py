@@ -10,6 +10,7 @@ import tempfile
 from getpass import getpass
 from pathlib import Path
 
+import pyperclip
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 
@@ -188,7 +189,9 @@ def encrypt_text(text: str, password: str | None = None) -> str:
     return base64.urlsafe_b64encode(payload).decode("ascii")
 
 
-def decrypt_text(token: str, password: str | None = None) -> str:
+def decrypt_text(
+    token: str, password: str | None = None, to_clipboard: bool = False
+) -> str:
     """Decrypt a URL-safe text token and optionally copy it to the clipboard.
 
     Parameters
@@ -225,7 +228,11 @@ def decrypt_text(token: str, password: str | None = None) -> str:
         if base64.urlsafe_b64encode(payload).decode("ascii") != token:
             raise binascii.Error
         password = password if password is not None else get_password()
-        return _decrypt(payload, password).decode()
+        result = _decrypt(payload, password).decode()
+        if to_clipboard:
+            pyperclip.copy(result)
+            print("Decrypted text copied to clipboard.")
+        return result
     except (binascii.Error, UnicodeEncodeError, UnicodeDecodeError) as exc:
         raise DecryptError("wrong password or invalid encrypted data") from exc
 
