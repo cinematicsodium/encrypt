@@ -7,11 +7,11 @@ import binascii
 import os
 import secrets
 import tempfile
+from getpass import getpass
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
-from rich.prompt import Prompt
 
 _MAGIC = b"ENC\x01"
 _SALT_SIZE = 16
@@ -26,42 +26,43 @@ class DecryptError(ValueError):
 
 
 def get_password() -> str:
-    """Prompt for a non-empty password.
+    """Read a non-empty password without echoing terminal input.
 
     Returns
     -------
     str
-        Non-empty password.
+        Entered password, with whitespace preserved.
 
     Raises
     ------
     ValueError
         If the password is empty.
+    EOFError
+        If input ends before a password is read.
     """
-    password = Prompt.ask("Enter password", password=True)
+    password = getpass("Password: ")
     if not password:
         raise ValueError("password cannot be empty")
     return password
 
 
 def confirm_password() -> str:
-    """Prompt for a non-empty password and confirmation.
+    """Read and confirm a non-empty password without echoing terminal input.
 
     Returns
     -------
     str
-        Non-empty password.
+        Entered password after an exact confirmation match.
 
     Raises
     ------
     ValueError
         If the password is empty or does not match the confirmation.
+    EOFError
+        If input ends before both passwords are read.
     """
-    password = Prompt.ask("Enter password", password=True)
-    if not password:
-        raise ValueError("password cannot be empty")
-    confirm = Prompt.ask("Confirm password", password=True)
-    if password != confirm:
+    password = get_password()
+    if password != getpass("Confirm password: "):
         raise ValueError("passwords do not match")
     return password
 
@@ -164,8 +165,9 @@ def encrypt_text(text: str, password: str | None = None) -> str:
     ----------
     text : str
         Text to encrypt.
-    password : str | None
-        Non-empty encryption password.
+    password : str or None, default=None
+        Non-empty encryption password. Omit it or pass ``None`` to prompt
+        for a password and matching confirmation.
 
     Returns
     -------
@@ -175,13 +177,13 @@ def encrypt_text(text: str, password: str | None = None) -> str:
     Raises
     ------
     TypeError
-        If ``text`` or ``password`` is not a string.
+        If ``text`` is not a string or ``password`` is neither a string nor None.
     ValueError
-        If ``password`` is empty.
+        If the password is empty or prompted confirmation does not match.
     """
-    password = password if password is not None else confirm_password()
     if not isinstance(text, str):
         raise TypeError("text must be a string")
+    password = password if password is not None else confirm_password()
     payload = _encrypt(text.encode(), password)
     return base64.urlsafe_b64encode(payload).decode("ascii")
 
@@ -193,8 +195,9 @@ def decrypt_text(token: str, password: str | None = None) -> str:
     ----------
     token : str
         Token returned by :func:`encrypt_text`.
-    password : str | None
-        Non-empty decryption password.
+    password : str or None, default=None
+        Non-empty decryption password. Omit it or pass ``None`` to prompt
+        once without confirmation.
 
     Returns
     -------
@@ -204,7 +207,7 @@ def decrypt_text(token: str, password: str | None = None) -> str:
     Raises
     ------
     TypeError
-        If ``token`` or ``password`` is not a string.
+        If ``token`` is not a string or ``password`` is neither a string nor None.
     ValueError
         If ``password`` is empty.
     DecryptError
@@ -212,11 +215,11 @@ def decrypt_text(token: str, password: str | None = None) -> str:
     """
     if not isinstance(token, str):
         raise TypeError("token must be a string")
-    password = password if password is not None else get_password()
     try:
         payload = base64.b64decode(token.encode("ascii"), altchars=b"-_", validate=True)
         if base64.urlsafe_b64encode(payload).decode("ascii") != token:
             raise binascii.Error
+        password = password if password is not None else get_password()
         return _decrypt(payload, password).decode()
     except (binascii.Error, UnicodeEncodeError, UnicodeDecodeError) as exc:
         raise DecryptError("wrong password or invalid encrypted data") from exc
@@ -323,8 +326,9 @@ def encrypt_file(
         File to encrypt.
     destination : pathlib.Path or str or None, default=None
         Output path. The default appends ``.enc`` to ``source``.
-    password : str
-        Non-empty encryption password.
+    password : str or None, default=None
+        Non-empty encryption password. Omit it or pass ``None`` to prompt
+        for a password and matching confirmation.
 
     Returns
     -------
@@ -337,11 +341,14 @@ def encrypt_file(
         If the source file or destination directory does not exist.
     FileExistsError
         If the destination already exists.
+    TypeError
+        If ``password`` is neither a string nor None.
     ValueError
-        If the password is empty or both paths identify the same file.
+        If the password is empty, prompted confirmation does not match,
+        or both paths identify the same file.
     """
-    password = password if password is not None else confirm_password()
     source_path, destination_path = _paths(source, destination, decrypting=False)
+    password = password if password is not None else confirm_password()
     _write(destination_path, _encrypt(source_path.read_bytes(), password))
     return destination_path
 
@@ -350,7 +357,7 @@ def decrypt_file(
     source: Path | str,
     destination: Path | str | None = None,
     *,
-    password: str,
+    password: str | None = None,
 ) -> Path:
     """Decrypt a file without replacing an existing path.
 
@@ -360,8 +367,9 @@ def decrypt_file(
         File created by :func:`encrypt_file`.
     destination : pathlib.Path or str or None, default=None
         Output path. The default removes ``.enc`` or appends ``.decrypted``.
-    password : str
-        Non-empty decryption password.
+    password : str or None, default=None
+        Non-empty decryption password. Omit it or pass ``None`` to prompt
+        once without confirmation.
 
     Returns
     -------
@@ -374,12 +382,14 @@ def decrypt_file(
         If the source file or destination directory does not exist.
     FileExistsError
         If the destination already exists.
+    TypeError
+        If ``password`` is neither a string nor None.
     ValueError
         If the password is empty or both paths identify the same file.
     DecryptError
         If the file is malformed, corrupted, or uses another password.
     """
-    password = password if password is not None else get_password()
     source_path, destination_path = _paths(source, destination, decrypting=True)
+    password = password if password is not None else get_password()
     _write(destination_path, _decrypt(source_path.read_bytes(), password))
     return destination_path

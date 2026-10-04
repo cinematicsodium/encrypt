@@ -23,6 +23,19 @@ token = encrypt_text("hello", password)
 assert decrypt_text(token, password) == "hello"
 ```
 
+Omit `password` or pass `None` to enter it interactively. Encryption asks for a
+matching confirmation; decryption asks once. Terminal input is hidden using
+Python's standard-library `getpass`:
+
+```python
+token = encrypt_text("hello")  # Enter and confirm a password.
+plaintext = decrypt_text(token)  # Enter the same password once.
+```
+
+Empty passwords and mismatched confirmations raise `ValueError`. Whitespace is
+preserved. Supplying a non-empty password explicitly avoids all prompts, which
+is useful for scripts and other noninteractive callers.
+
 Files use the same encrypted envelope and never replace an existing output:
 
 ```python
@@ -32,13 +45,20 @@ encrypted = encrypt_file("notes.txt", password=password)  # notes.txt.enc
 restored = decrypt_file(encrypted, "restored.txt", password=password)
 ```
 
+File functions also prompt when `password` is omitted or `None`. Source and
+destination paths are checked before prompting. Decryption removes a final
+`.enc` by default, or appends `.decrypted` when the source has another suffix.
+If the original plaintext file still exists, choose a different destination.
+
 The public interface is:
 
 - `DecryptError`
-- `encrypt_text(text, password) -> str`
-- `decrypt_text(token, password) -> str`
-- `encrypt_file(source, destination=None, *, password) -> Path`
-- `decrypt_file(source, destination=None, *, password) -> Path`
+- `get_password() -> str`: read a non-empty password once.
+- `confirm_password() -> str`: read and confirm a non-empty password.
+- `encrypt_text(text, password=None) -> str`
+- `decrypt_text(token, password=None) -> str`
+- `encrypt_file(source, destination=None, *, password=None) -> Path`
+- `decrypt_file(source, destination=None, *, password=None) -> Path`
 
 ## Command line
 

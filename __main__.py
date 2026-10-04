@@ -14,10 +14,6 @@ from . import DecryptError, decrypt_file, decrypt_text, encrypt_file, encrypt_te
 def _parser() -> argparse.ArgumentParser:
     """Build the parser for text and file encryption commands.
 
-    Parameters
-    ----------
-    None
-
     Returns
     -------
     argparse.ArgumentParser
@@ -45,32 +41,6 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _password(*, confirm: bool) -> str:
-    """Prompt for a non-empty password without echoing input.
-
-    Parameters
-    ----------
-    confirm : bool
-        Prompt a second time and require matching passwords.
-
-    Returns
-    -------
-    str
-        Entered password.
-
-    Raises
-    ------
-    ValueError
-        If the password is empty or confirmation does not match.
-    """
-    password = getpass("Password: ")
-    if not password:
-        raise ValueError("password cannot be empty")
-    if confirm and getpass("Confirm password: ") != password:
-        raise ValueError("passwords do not match")
-    return password
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command-line interface.
 
@@ -87,15 +57,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         text = getpass("Text: ") if args.command == "encrypt-text" else ""
-        password = _password(confirm=args.command.startswith("encrypt"))
         if args.command == "encrypt-text":
-            print(encrypt_text(text, password))
+            print(encrypt_text(text))
         elif args.command == "decrypt-text":
-            print(decrypt_text(args.token, password))
+            print(decrypt_text(args.token))
         elif args.command == "encrypt-file":
-            print(encrypt_file(args.source, args.output, password=password))
+            print(encrypt_file(args.source, args.output))
         else:
-            print(decrypt_file(args.source, args.output, password=password))
+            print(decrypt_file(args.source, args.output))
     except (DecryptError, OSError, TypeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
