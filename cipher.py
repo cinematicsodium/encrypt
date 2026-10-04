@@ -189,7 +189,7 @@ def encrypt_text(text: str, password: str | None = None) -> str:
 
 
 def decrypt_text(token: str, password: str | None = None) -> str:
-    """Decrypt a URL-safe text token with a password.
+    """Decrypt a URL-safe text token and optionally copy it to the clipboard.
 
     Parameters
     ----------
@@ -198,11 +198,14 @@ def decrypt_text(token: str, password: str | None = None) -> str:
     password : str or None, default=None
         Non-empty decryption password. Omit it or pass ``None`` to prompt
         once without confirmation.
+    to_clipboard : bool, default=False
+        Copy the decrypted text to the system clipboard and print a
+        confirmation message when True.
 
     Returns
     -------
     str
-        Decrypted UTF-8 text.
+        Decrypted UTF-8 text, whether or not it is copied to the clipboard.
 
     Raises
     ------
@@ -212,6 +215,8 @@ def decrypt_text(token: str, password: str | None = None) -> str:
         If ``password`` is empty.
     DecryptError
         If the token is malformed, corrupted, or uses another password.
+    pyperclip.PyperclipException
+        If clipboard copying is requested but no clipboard backend is available.
     """
     if not isinstance(token, str):
         raise TypeError("token must be a string")

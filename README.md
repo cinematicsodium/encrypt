@@ -6,11 +6,12 @@ Small password-based authenticated encryption for UTF-8 text and local files.
 
 - Python 3.10+
 - [`cryptography`](https://cryptography.io/) 47 or newer
+- `pyperclip`
 
-Install the only runtime dependency:
+Install the runtime dependencies:
 
 ```bash
-python3 -m pip install "cryptography>=47"
+python3 -m pip install "cryptography>=47" pyperclip
 ```
 
 ## Python interface
@@ -36,6 +37,18 @@ Empty passwords and mismatched confirmations raise `ValueError`. Whitespace is
 preserved. Supplying a non-empty password explicitly avoids all prompts, which
 is useful for scripts and other noninteractive callers.
 
+Pass `to_clipboard=True` to copy decrypted text to the system clipboard:
+
+```python
+plaintext = decrypt_text(token, password, to_clipboard=True)
+```
+
+The function still returns the plaintext and prints
+`Decrypted text copied to clipboard.` after copying succeeds. Clipboard copying
+is disabled by default and requires a clipboard backend supported by `pyperclip`.
+If no backend is available, `pyperclip.PyperclipException` propagates to the caller.
+The command-line interface does not expose this option.
+
 Files use the same encrypted envelope and never replace an existing output:
 
 ```python
@@ -56,7 +69,7 @@ The public interface is:
 - `get_password() -> str`: read a non-empty password once.
 - `confirm_password() -> str`: read and confirm a non-empty password.
 - `encrypt_text(text, password=None) -> str`
-- `decrypt_text(token, password=None) -> str`
+- `decrypt_text(token, password=None, to_clipboard=False) -> str`
 - `encrypt_file(source, destination=None, *, password=None) -> Path`
 - `decrypt_file(source, destination=None, *, password=None) -> Path`
 
