@@ -11,6 +11,7 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+from rich.prompt import Prompt
 
 _MAGIC = b"ENC\x01"
 _SALT_SIZE = 16
@@ -22,6 +23,47 @@ _KDF_MEMORY_KIB = 64 * 1024
 
 class DecryptError(ValueError):
     """Encrypted data could not be authenticated or decoded."""
+
+
+def get_password() -> str:
+    """Prompt for a non-empty password.
+
+    Returns
+    -------
+    str
+        Non-empty password.
+
+    Raises
+    ------
+    ValueError
+        If the password is empty.
+    """
+    password = Prompt.ask("Enter password", password=True)
+    if not password:
+        raise ValueError("password cannot be empty")
+    return password
+
+
+def confirm_password() -> str:
+    """Prompt for a non-empty password and confirmation.
+
+    Returns
+    -------
+    str
+        Non-empty password.
+
+    Raises
+    ------
+    ValueError
+        If the password is empty or does not match the confirmation.
+    """
+    password = Prompt.ask("Enter password", password=True)
+    if not password:
+        raise ValueError("password cannot be empty")
+    confirm = Prompt.ask("Confirm password", password=True)
+    if password != confirm:
+        raise ValueError("passwords do not match")
+    return password
 
 
 def _key(password: str, salt: bytes) -> bytes:
@@ -115,14 +157,14 @@ def _decrypt(payload: bytes, password: str) -> bytes:
         raise DecryptError("wrong password or invalid encrypted data") from exc
 
 
-def encrypt_text(text: str, password: str) -> str:
+def encrypt_text(text: str, password: str | None = None) -> str:
     """Encrypt UTF-8 text with a password.
 
     Parameters
     ----------
     text : str
         Text to encrypt.
-    password : str
+    password : str | None
         Non-empty encryption password.
 
     Returns
@@ -137,20 +179,21 @@ def encrypt_text(text: str, password: str) -> str:
     ValueError
         If ``password`` is empty.
     """
+    password = password if password is not None else confirm_password()
     if not isinstance(text, str):
         raise TypeError("text must be a string")
     payload = _encrypt(text.encode(), password)
     return base64.urlsafe_b64encode(payload).decode("ascii")
 
 
-def decrypt_text(token: str, password: str) -> str:
+def decrypt_text(token: str, password: str | None = None) -> str:
     """Decrypt a URL-safe text token with a password.
 
     Parameters
     ----------
     token : str
         Token returned by :func:`encrypt_text`.
-    password : str
+    password : str | None
         Non-empty decryption password.
 
     Returns
@@ -169,6 +212,7 @@ def decrypt_text(token: str, password: str) -> str:
     """
     if not isinstance(token, str):
         raise TypeError("token must be a string")
+    password = password if password is not None else get_password()
     try:
         payload = base64.b64decode(token.encode("ascii"), altchars=b"-_", validate=True)
         if base64.urlsafe_b64encode(payload).decode("ascii") != token:
@@ -269,7 +313,7 @@ def encrypt_file(
     source: Path | str,
     destination: Path | str | None = None,
     *,
-    password: str,
+    password: str | None = None,
 ) -> Path:
     """Encrypt a file without replacing an existing path.
 
@@ -296,6 +340,7 @@ def encrypt_file(
     ValueError
         If the password is empty or both paths identify the same file.
     """
+    password = password if password is not None else confirm_password()
     source_path, destination_path = _paths(source, destination, decrypting=False)
     _write(destination_path, _encrypt(source_path.read_bytes(), password))
     return destination_path
@@ -334,6 +379,7 @@ def decrypt_file(
     DecryptError
         If the file is malformed, corrupted, or uses another password.
     """
+    password = password if password is not None else get_password()
     source_path, destination_path = _paths(source, destination, decrypting=True)
     _write(destination_path, _decrypt(source_path.read_bytes(), password))
     return destination_path
