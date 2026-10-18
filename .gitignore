@@ -1,18 +1,17 @@
-.DS_Store
-.coverage
-.env
-*.egg-info/
-*.enc
-*.decrypted
-*.log
-*.py[cod]
-.*.tmp
-_vault.txt
-storage/
-build/
-dist/
-.mypy_cache/
-.pytest_cache/
-.ruff_cache/
-.venv/
-__pycache__/
+# Ignore everything
+*
+
+# Allow Git to traverse directories
+!*/
+
+# Allow Python and Markdown files
+!*.py
+!*.md
+
+# Keep .gitignore
+!.gitignore
+
+# Add exceptions below as needed, for example:
+# !README.md
+# !pyproject.toml
+# !requirements*.txt

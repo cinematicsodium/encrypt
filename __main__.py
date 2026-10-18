@@ -66,7 +66,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(decrypt_file(args.source, args.output))
     except (DecryptError, OSError, TypeError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {exc!r}", file=sys.stderr)
         return 1
     return 0
 
